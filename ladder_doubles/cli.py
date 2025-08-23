@@ -26,6 +26,7 @@ def parse_score(score_text: str) -> Optional[tuple[int, int]]:
 def interactive_loop(tournament: Tournament, state_path: str) -> None:
     while True:
         print("\nSpeed Ladder Doubles - Menu")
+        print(f"(Courts: {tournament.num_courts}, Teams: {len(tournament.teams)})")
         print("1) Start next round / Seed first round")
         print("2) Enter scores for current round")
         print("3) View standings")
@@ -33,7 +34,8 @@ def interactive_loop(tournament: Tournament, state_path: str) -> None:
         print("5) Export results to CSV")
         print("6) Save state")
         print("7) Load state")
-        print("8) Quit")
+        print("8) Set number of courts")
+        print("9) Quit")
         choice = prompt("> Select: ")
         if choice == '1':
             if tournament.get_current_round() is None:
@@ -87,7 +89,7 @@ def interactive_loop(tournament: Tournament, state_path: str) -> None:
             if r is None:
                 print("No round seeded yet.")
                 continue
-            text = generate_court_sheets(r)
+            text = generate_court_sheets(r, tournament.num_courts)
             out_path = f"court_sheets_round_{r.round_index}.txt"
             Path(out_path).write_text(text)
             print(f"Wrote court sheets to {out_path}")
@@ -112,6 +114,20 @@ def interactive_loop(tournament: Tournament, state_path: str) -> None:
             else:
                 print("No saved state found.")
         elif choice == '8':
+            min_courts = 1
+            # Maximum sensible courts based on teams: at most one court per two teams
+            max_courts = max(1, (len(tournament.teams) + 1) // 2)
+            value = prompt(f"Enter number of courts [{min_courts}-{max_courts}]: ")
+            try:
+                n = int(value)
+                if n < min_courts or n > max_courts:
+                    print(f"Value must be between {min_courts} and {max_courts} for current team count.")
+                else:
+                    tournament.num_courts = n
+                    print(f"Set number of courts to {n}. This will apply to next round seeding/movement.")
+            except ValueError:
+                print("Invalid number.")
+        elif choice == '9':
             print("Goodbye!")
             break
         else:
@@ -140,7 +156,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     if args.noninteractive:
         # Seed first round and print court sheets, then exit
         r = t.seed_first_round()
-        print(generate_court_sheets(r))
+        print(generate_court_sheets(r, t.num_courts))
         print("\nStandings:")
         for team in t.standings():
             cc = team.current_court if team.current_court is not None else '-'

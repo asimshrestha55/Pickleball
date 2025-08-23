@@ -41,9 +41,9 @@ def export_results_csv(tournament: Tournament, path: str) -> None:
                 ])
 
 
-def generate_court_sheets(round_state: RoundState) -> str:
+def generate_court_sheets(round_state: RoundState, num_courts: int) -> str:
     lines: List[str] = []
-    lines.append(f"Court Sheets - Round {round_state.round_index}")
+    lines.append(f"Court Sheets - Round {round_state.round_index} (Courts: {num_courts})")
     lines.append("")
     for a in sorted(round_state.assignments, key=lambda x: x.court_number):
         if a.team_one_id is None:
