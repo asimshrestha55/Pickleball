@@ -114,14 +114,16 @@ def interactive_loop(tournament: Tournament, state_path: str) -> None:
             else:
                 print("No saved state found.")
         elif choice == '8':
-            min_courts = 1
+            current_round = tournament.get_current_round()
+            active_courts_now = len(current_round.assignments) if current_round is not None else 1
+            min_courts = max(1, active_courts_now)
             # Maximum sensible courts based on teams: at most one court per two teams
             max_courts = max(1, (len(tournament.teams) + 1) // 2)
-            value = prompt(f"Enter number of courts [{min_courts}-{max_courts}]: ")
+            value = prompt(f"Enter number of courts [{min_courts}-{max_courts}] (cannot be less than active courts {min_courts}): ")
             try:
                 n = int(value)
                 if n < min_courts or n > max_courts:
-                    print(f"Value must be between {min_courts} and {max_courts} for current team count.")
+                    print(f"Value must be between {min_courts} and {max_courts} for current team count and active courts.")
                 else:
                     tournament.num_courts = n
                     print(f"Set number of courts to {n}. This will apply to next round seeding/movement.")
